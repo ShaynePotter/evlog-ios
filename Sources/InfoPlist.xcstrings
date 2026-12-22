@@ -1,29 +1,35 @@
 {
-  "sourceLanguage" : "en",
-  "strings" : {
-    "CFBundleName" : {
-      "comment" : "Bundle name",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "EVLog"
+  "sourceLanguage": "en",
+  "strings": {
+    "CFBundleName": {
+      "comment": "Bundle name",
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "EVLog"
           }
         }
       }
     },
-    "NSLocalNetworkUsageDescription" : {
-      "comment" : "Shown by iOS the first time the app reaches the TeslaMate server on the local network.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "EVLog reads your car's data from your TeslaMate server on the local network."
+    "NSLocalNetworkUsageDescription": {
+      "comment": "Shown by iOS the first time the app reaches the TeslaMate server on the local network.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EVLog reads your car's data from your TeslaMate server on the local network."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EVLog 需要访问本地网络以从你的 TeslaMate 服务器读取车辆数据。"
           }
         }
       }
     }
   },
-  "version" : "1.0"
+  "version": "1.0"
 }

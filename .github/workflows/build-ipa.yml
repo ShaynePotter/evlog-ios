@@ -1,0 +1,75 @@
+name: Build Unsigned IPA (zh-CN + GCJ-02)
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-ipa:
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Select latest available Xcode
+        run: |
+          ls -la /Applications | grep Xcode || true
+          xcodebuild -version
+
+      - name: Install XcodeGen & generate project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Build unsigned Release app
+        run: |
+          xcodebuild \
+            -project EVLog.xcodeproj \
+            -scheme EVLog \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            AD_HOC_CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Package unsigned IPA
+        run: |
+          APP_PATH=$(find build/DerivedData/Build/Products/Release-iphoneos -name "EVLog.app" -maxdepth 2 | head -n 1)
+          if [ -z "$APP_PATH" ]; then
+            echo "EVLog.app not found!"
+            exit 1
+          fi
+          mkdir -p build/Payload
+          cp -R "$APP_PATH" build/Payload/
+          cd build
+          zip -qry EVLog-zh-CN-GCJ02-unsigned.ipa Payload
+          ls -lh EVLog-zh-CN-GCJ02-unsigned.ipa
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: EVLog-zh-CN-GCJ02-unsigned-ipa
+          path: build/EVLog-zh-CN-GCJ02-unsigned.ipa
+          retention-days: 90
+
+      - name: Publish to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: zh-cn-latest
+          name: EVLog 简体中文 + 国区地图纠偏版（未签名 IPA）
+          body: |
+            - 基于 MIT 协议开源项目 [mews-se/evlog-ios](https://github.com/mews-se/evlog-ios) 编译
+            - 完整 283 条简体中文本地化（跟随 iOS 系统中文）
+            - 内置中国大陆 Apple Maps `WGS-84 → GCJ-02` 自动坐标纠偏（境外与演示模式自动跳过）
+            - 未签名 `.ipa`，请使用个人 UDID 证书自签安装
+          files: build/EVLog-zh-CN-GCJ02-unsigned.ipa
+          make_latest: true

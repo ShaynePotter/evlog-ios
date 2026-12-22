@@ -53,7 +53,7 @@ struct DashboardView: View {
                 switch route {
                 case let .visited(lat, lon):
                     VisitedView(carID: carID, current: lat.flatMap { la in
-                        lon.map { CLLocationCoordinate2D(latitude: la, longitude: $0) }
+                        lon.map { CoordTransform.displayCoordinate(latitude: la, longitude: $0) }
                     })
                 case let .software(version):
                     SoftwareView(api: api, carID: carID, current: version)
@@ -67,7 +67,7 @@ struct DashboardView: View {
                     CountryTimelineView(api: api, carID: carID, country: country)
                 case let .range(lat, lon, km):
                     if let lat, let lon, let km, km > 0 {
-                        RangeMapView(center: CLLocationCoordinate2D(latitude: lat, longitude: lon),
+                        RangeMapView(center: CoordTransform.displayCoordinate(latitude: lat, longitude: lon),
                                      rangeKm: km, detour: detour ?? 1.4)
                     } else {
                         ContentUnavailableView("No position yet", systemImage: "map")

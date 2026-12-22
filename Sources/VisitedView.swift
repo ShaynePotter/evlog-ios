@@ -235,7 +235,7 @@ struct VisitedView: View {
             minLon = min(minLon, p.lon); maxLon = max(maxLon, p.lon)
         }
         return MKCoordinateRegion(
-            center: CLLocationCoordinate2D(latitude: (minLat + maxLat) / 2, longitude: (minLon + maxLon) / 2),
+            center: CoordTransform.displayCoordinate(latitude: (minLat + maxLat) / 2, longitude: (minLon + maxLon) / 2),
             span: MKCoordinateSpan(
                 latitudeDelta: max((maxLat - minLat) * 1.25, 0.02),
                 longitudeDelta: max((maxLon - minLon) * 1.25, 0.02)
@@ -253,7 +253,7 @@ struct VisitedView: View {
                 if current.count > 1 { out.append(current) }
                 current = []
             }
-            current.append(CLLocationCoordinate2D(latitude: p.lat, longitude: p.lon))
+            current.append(CoordTransform.displayCoordinate(latitude: p.lat, longitude: p.lon))
             last = p
         }
         if current.count > 1 { out.append(current) }

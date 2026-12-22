@@ -7,7 +7,7 @@ struct Supercharger: Identifiable, Codable {
     let lat: Double
     let lon: Double
 
-    var coordinate: CLLocationCoordinate2D { CLLocationCoordinate2D(latitude: lat, longitude: lon) }
+    var coordinate: CLLocationCoordinate2D { CoordTransform.displayCoordinate(latitude: lat, longitude: lon) }
 }
 
 // chargers rarely move, so the answer is kept for a week and shown at once on the

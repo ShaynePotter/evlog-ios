@@ -166,11 +166,11 @@ struct ChargeDetailView: View {
                     if let located = group.parts.first(where: { $0.latitude != nil && $0.longitude != nil }),
                        let lat = located.latitude, let lon = located.longitude {
                         Map(initialPosition: .region(MKCoordinateRegion(
-                            center: CLLocationCoordinate2D(latitude: lat, longitude: lon),
+                            center: CoordTransform.displayCoordinate(latitude: lat, longitude: lon),
                             latitudinalMeters: 1200, longitudinalMeters: 1200
                         ))) {
                             Marker(group.address ?? "", systemImage: "bolt.fill",
-                                   coordinate: CLLocationCoordinate2D(latitude: lat, longitude: lon))
+                                   coordinate: CoordTransform.displayCoordinate(latitude: lat, longitude: lon))
                                 .tint(typeColor)
                         }
                         .mapControlVisibility(.hidden)

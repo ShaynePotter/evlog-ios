@@ -76,7 +76,7 @@ struct DriveDetailView: View {
                                 Marker("Finish", systemImage: "flag.checkered", coordinate: last).tint(.red)
                             }
                             if let p = scrubPoint, let lat = p.latitude, let lon = p.longitude {
-                                Annotation("", coordinate: CLLocationCoordinate2D(latitude: lat, longitude: lon)) {
+                                Annotation("", coordinate: CoordTransform.displayCoordinate(latitude: lat, longitude: lon)) {
                                     ZStack {
                                         Circle().fill(.white)
                                         Circle().fill(.blue).padding(3)
@@ -140,7 +140,7 @@ struct DriveDetailView: View {
             drive = loaded
             track = points.compactMap { p in
                 guard let lat = p.latitude, let lon = p.longitude else { return nil }
-                return CLLocationCoordinate2D(latitude: lat, longitude: lon)
+                return CoordTransform.displayCoordinate(latitude: lat, longitude: lon)
             }
             scrubPoints = points.filter { $0.date != nil && $0.latitude != nil && $0.longitude != nil }
             series = Self.buildSeries(points)
