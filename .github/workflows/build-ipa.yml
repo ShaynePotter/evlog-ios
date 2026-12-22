@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   build-ipa:
-    runs-on: macos-15-intel
+    runs-on: xcode-27
     env:
       HOMEBREW_NO_AUTO_UPDATE: 1
       HOMEBREW_NO_INSTALL_CLEANUP: 1
@@ -19,8 +19,9 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Select latest available Xcode
+      - name: Check Xcode 27 environment
         run: |
+          sw_vers
           ls -la /Applications | grep Xcode || true
           xcodebuild -version
 
@@ -29,7 +30,7 @@ jobs:
           brew install xcodegen
           xcodegen generate
 
-      - name: Build unsigned Release app
+      - name: Build unsigned Release app (iOS 27 SDK)
         run: |
           xcodebuild \
             -project EVLog.xcodeproj \
@@ -44,7 +45,7 @@ jobs:
             AD_HOC_CODE_SIGNING_ALLOWED=NO \
             build
 
-      - name: Package unsigned IPA
+      - name: Package IPA with Ad-hoc signature (for p12 re-signing)
         run: |
           APP_PATH=$(find build/DerivedData/Build/Products/Release-iphoneos -name "EVLog.app" -maxdepth 2 | head -n 1)
           if [ -z "$APP_PATH" ]; then
@@ -53,6 +54,10 @@ jobs:
           fi
           mkdir -p build/Payload
           cp -R "$APP_PATH" build/Payload/
+          PLIST="build/Payload/EVLog.app/Info.plist"
+          /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string EVLog" "$PLIST" 2>/dev/null || \
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName EVLog" "$PLIST"
+          codesign --force --deep --sign - build/Payload/EVLog.app
           cd build
           zip -qry EVLog-zh-CN-GCJ02-unsigned.ipa Payload
           ls -lh EVLog-zh-CN-GCJ02-unsigned.ipa
@@ -68,11 +73,11 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: zh-cn-latest
-          name: EVLog 简体中文 + 国区地图纠偏版（未签名 IPA）
+          name: EVLog 简体中文 + 国区地图纠偏版（Xcode 27 / 适配 Duo）
           body: |
-            - 基于 MIT 协议开源项目 [mews-se/evlog-ios](https://github.com/mews-se/evlog-ios) 编译
+            - 基于 MIT 协议开源项目 [mews-se/evlog-ios](https://github.com/mews-se/evlog-ios) 使用 **Xcode 27 (iOS 27 SDK)** 编译，原生适配 iPhone Duo 展开屏
             - 完整 283 条简体中文本地化（跟随 iOS 系统中文）
             - 内置中国大陆 Apple Maps `WGS-84 → GCJ-02` 自动坐标纠偏（境外与演示模式自动跳过）
-            - 未签名 `.ipa`，请使用个人 UDID 证书自签安装
+            - 已内置标准 Ad-hoc 基础签名结构，可直接导入 `.p12` + `.mobileprovision` 签名工具自签安装
           files: build/EVLog-zh-CN-GCJ02-unsigned.ipa
           make_latest: true
