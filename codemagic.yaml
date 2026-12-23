@@ -1,0 +1,52 @@
+workflows:
+  evlog-zh-ios27:
+    name: EVLog zh-CN + GCJ-02 (Xcode 27 / Duo)
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      xcode: "27.3"
+      vars:
+        HOMEBREW_NO_AUTO_UPDATE: 1
+        HOMEBREW_NO_INSTALL_CLEANUP: 1
+    scripts:
+      - name: Check Xcode & SDK version
+        script: |
+          sw_vers
+          xcodebuild -version
+          xcodebuild -showsdks
+      - name: Install XcodeGen & generate project
+        script: |
+          brew install xcodegen
+          xcodegen generate
+      - name: Build unsigned Release app
+        script: |
+          xcodebuild \
+            -project EVLog.xcodeproj \
+            -scheme EVLog \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            AD_HOC_CODE_SIGNING_ALLOWED=NO \
+            build
+      - name: Package IPA with Ad-hoc signature (for p12 re-signing)
+        script: |
+          APP_PATH=$(find build/DerivedData/Build/Products/Release-iphoneos -name "EVLog.app" -maxdepth 2 | head -n 1)
+          if [ -z "$APP_PATH" ]; then
+            echo "EVLog.app not found!"
+            exit 1
+          fi
+          mkdir -p build/Payload
+          cp -R "$APP_PATH" build/Payload/
+          PLIST="build/Payload/EVLog.app/Info.plist"
+          /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string EVLog" "$PLIST" 2>/dev/null || \
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName EVLog" "$PLIST"
+          codesign --force --deep --sign - build/Payload/EVLog.app
+          cd build
+          zip -qry EVLog-zh-CN-GCJ02-Duo.ipa Payload
+          ls -lh EVLog-zh-CN-GCJ02-Duo.ipa
+    artifacts:
+      - build/EVLog-zh-CN-GCJ02-Duo.ipa
